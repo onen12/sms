@@ -1,0 +1,1 @@
+{"name":"smis","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start","setup":"node --env-file-if-exists=.env scripts/setup.mjs","test":"node --env-file=.env --test test/*.test.mjs"},"dependencies":{"bcryptjs":"^3.0.3","next":"^16.5.3","pg":"^8.23.1","qrcode":"^1.5.4","react":"^19.3.1","react-dom":"^19.3.1"}}
