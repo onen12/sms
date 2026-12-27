@@ -27,8 +27,8 @@ export default async function Dashboard() {
   const rows = await q(`select c.code, count(s.id)::int n from classes c left join students s on s.class_id=c.id and s.status='active'
     where c.school_id=$1 group by c.id order by c.id`, [user.school_id]);
   const [{ n }] = await q(`select count(*)::int n from students where school_id=$1 and status='active'`, [user.school_id]);
-  return <><h1>Dashboard</h1><p>{user.name}, {user.role}</p>
-    <div className="panel"><p className="number">{n}</p><p>active students</p>
-      <table><thead><tr><th>Class</th><th>Students</th></tr></thead><tbody>
-        {rows.map(r => <tr key={r.code}><td>{r.code}</td><td>{r.n}</td></tr>)}</tbody></table></div>{board}</>;
+  return <><h1>Welcome, {user.name}</h1><p>{user.role}</p>
+    <div className="panel"><p className="number">{n}</p><p>active students</p></div>
+    <div className="panel"><h2>Students by class</h2><table><tbody>{rows.map(r => <tr key={r.code}><th>{r.code}</th><td>{r.n}</td>
+      <td style={{ width: '70%' }}><span className="bar" style={{ width: `${r.n / Math.max(1, ...rows.map(x => x.n)) * 100}%` }} /></td></tr>)}</tbody></table></div>{board}</>;
 }
