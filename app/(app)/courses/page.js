@@ -16,8 +16,8 @@ export default async function Courses() {
     redirect('/courses');
   }
   const list = await q(`select c.*,k.code,u.name teacher from courses c join classes k on k.id=c.class_id join users u on u.id=c.teacher_id
-    where c.school_id=$1 and ($2 or c.teacher_id=$3) order by c.year desc,k.id,c.name`, [user.school_id, manage, user.id]);
-  const classes = await q('select id,code from classes where school_id=$1 order by id', [user.school_id]);
+    where c.school_id=$1 and ($2 or c.teacher_id=$3) order by c.year desc,left(k.code,1),k.code,c.name`, [user.school_id, manage, user.id]);
+  const classes = await q('select id,code from classes where school_id=$1 order by left(code,1),code', [user.school_id]);
   const teachers = await q(`select u.id,u.name from users u join roles r on r.id=u.role_id where school_id=$1 and active and r.name='Teacher'`, [user.school_id]);
   return <><h1>Courses</h1>{manage && <form action={add} className="panel"><label>Subject<input name="name" required /></label>
     <label>Class<select name="class">{classes.map(c => <option key={c.id} value={c.id}>{c.code}</option>)}</select></label>

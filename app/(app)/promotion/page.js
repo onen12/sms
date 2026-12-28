@@ -6,7 +6,7 @@ import { promote } from '../../../lib/students.mjs';
 export default async function Promotion({ searchParams }) {
   const user = await requireUser('students.manage');
   const sp = await searchParams;
-  const classes = await q('select id,code from classes where school_id=$1 order by id', [user.school_id]);
+  const classes = await q('select id,code from classes where school_id=$1 order by left(code,1),code', [user.school_id]);
   const from = Number(sp.from) || classes[0]?.id || 0;
   const year = Number(new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Kampala' }).slice(0, 4));
   const next = classes[classes.findIndex(c => c.id === from) + 1];

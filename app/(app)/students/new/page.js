@@ -6,7 +6,7 @@ import Form from './form';
 
 export default async function New() {
   const user = await requireUser('students.manage');
-  const classes = await q('select id,code from classes where school_id=$1 order by id', [user.school_id]);
+  const classes = await q('select id,code from classes where school_id=$1 order by left(code,1),code', [user.school_id]);
   async function action(_, form) {
     'use server';
     const current = await requireUser('students.manage');

@@ -40,8 +40,9 @@ export default async function Student({ params }) {
   }
   const [s] = await q('select s.*,c.code from students s left join classes c on c.id=s.class_id where s.id=$1', [id]);
   const needs = access === 'course' ? [] : await q('select item from requirements where class_id=$1 order by item', [s.class_id]);
-  const facts = { 'Admission number': s.admission_number, Class: s.code, Status: s.status };
+  const facts = { 'Admission number': s.admission_number, Class: s.code, Section: s.code && (s.code[0] === 'P' ? 'Primary' : 'Secondary'), 'Day or boarding': s.residence, Status: s.status };
   if (access === 'full' || access === 'own') Object.assign(facts, { 'Student number': s.student_number, Gender: s.gender, 'Date of birth': s.date_of_birth, 'Admission date': s.admission_date, LIN: s.lin && `${s.lin} (${s.lin_status})` });
+  if (s.dormitory) facts.Dormitory = s.dormitory;
   const guardians = access === 'course' ? [] : await q('select g.name,g.phone,sg.relationship from student_guardians sg join guardians g on g.id=sg.guardian_id where student_id=$1', [id]);
   return <><h1>{s.first_name} {s.last_name}</h1><p>{(access === 'own' || access === 'course' || user.permissions.includes('results.view')) && <Link className="button" href={`/students/${id}/report`}>Attendance and results</Link>} {(access === 'own' || user.permissions.includes('results.view')) && <Link className="button" href={`/students/${id}/card-report`}>Report card</Link>} {(access === 'own' || user.permissions.includes('fees.view')) && <Link className="button" href={`/students/${id}/fees`}>Fees</Link>}</p><div className="panel"><img src={`/students/${id}/photo`} alt="Student photo" width="120" />
     <table><tbody>{Object.entries(facts).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v || 'Not recorded'}</td></tr>)}</tbody></table>

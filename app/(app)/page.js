@@ -25,10 +25,13 @@ export default async function Dashboard() {
     return <><h1>{user.role === 'Parent' ? 'My children' : 'My profile'}</h1>{own.map(s => <p key={s.id}><Link href={`/students/${s.id}`}>{s.first_name} {s.last_name}</Link></p>)}{!own.length && <p>No student is linked to this account. Ask the school office.</p>}{board}</>;
   }
   const rows = await q(`select c.code, count(s.id)::int n from classes c left join students s on s.class_id=c.id and s.status='active'
-    where c.school_id=$1 group by c.id order by c.id`, [user.school_id]);
+    where c.school_id=$1 group by c.id order by left(c.code,1),c.code`, [user.school_id]);
   const [{ n }] = await q(`select count(*)::int n from students where school_id=$1 and status='active'`, [user.school_id]);
+  const [mix] = await q(`select count(*) filter(where residence='Day')::int as day, count(*) filter(where residence='Boarding')::int boarding from students where school_id=$1 and status='active'`, [user.school_id]);
+  const total = letter => rows.filter(r => r.code[0] === letter).reduce((t, r) => t + r.n, 0);
   return <><h1>Welcome, {user.name}</h1><p>{user.role}</p>
-    <div className="panel"><p className="number">{n}</p><p>active students</p></div>
+    <div className="tiles">{[['Active students', n, ''], ['Primary', total('P'), '?section=P'], ['Secondary', total('S'), '?section=S'], ['Day', mix.day, '?residence=Day'], ['Boarding', mix.boarding, '?residence=Boarding']].map(([label, value, to]) =>
+      <Link className="panel tile" key={label} href={`/students${to}`}><p className="number">{value}</p>{label}</Link>)}</div>
     <div className="panel"><h2>Students by class</h2><table><tbody>{rows.map(r => <tr key={r.code}><th>{r.code}</th><td>{r.n}</td>
       <td style={{ width: '70%' }}><span className="bar" style={{ width: `${r.n / Math.max(1, ...rows.map(x => x.n)) * 100}%` }} /></td></tr>)}</tbody></table></div>{board}</>;
 }

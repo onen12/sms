@@ -21,6 +21,7 @@ export default async function Course({ params }) {
     if (!manage) notFound();
     const what = form.get('what'), student = Number(form.get('student'));
     if (what === 'add' && !c.ended_on) await q(`insert into course_students(course_id,student_id) select $1,id from students where id=$2 and class_id=$3 and status='active' on conflict do nothing`, [id, student, c.class_id]);
+    if (what === 'all' && !c.ended_on) await q(`insert into course_students(course_id,student_id) select $1,id from students where class_id=$2 and status='active' on conflict do nothing`, [id, c.class_id]);
     if (what === 'remove') await q('update course_students set left_on=current_date where course_id=$1 and student_id=$2 and left_on is null', [id, student]);
     if (what === 'end') {
       await q('update courses set ended_on=current_date where id=$1', [id]);
@@ -44,6 +45,7 @@ export default async function Course({ params }) {
     {!c.ended_on && (c.teacher_id === me.id || me.permissions.includes('users.manage')) && <p><Link className="button" href={`/courses/${id}/register`}>Take attendance</Link> <Link className="button" href={`/courses/${id}/marks`}>Enter marks</Link></p>}
     {me.permissions.includes('results.publish') && <form action={publish}><button>Publish saved marks to parents</button></form>}{free.length > 0 && <form action={change} className="panel"><input type="hidden" name="what" value="add" />
     <label>Add student<select name="student">{free.map(s => <option key={s.id} value={s.id}>{s.first_name} {s.last_name}</option>)}</select></label><button>Add to course</button></form>}
+    {free.length > 0 && button('all', `Add all ${free.length} remaining students in the class`)}
     <div className="panel"><h2>Everyone who has attended</h2><table><thead><tr><th>Student</th><th>Joined</th><th>Left</th><th></th></tr></thead><tbody>
     {rows.map(m => <tr key={m.id}><td>{m.left_on ? `${m.first_name} ${m.last_name}` : <Link href={`/students/${m.student_id}`}>{m.first_name} {m.last_name}</Link>}<br />{m.admission_number}</td>
       <td>{m.joined_on}</td><td>{m.left_on || 'Attending'}</td><td>{manage && !m.left_on && button('remove', 'Remove', m.student_id)}</td></tr>)}</tbody></table></div>

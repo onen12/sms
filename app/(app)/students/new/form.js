@@ -12,6 +12,8 @@ export default function Form({ action, classes }) {
     <label>Gender<select name="gender" defaultValue={v.gender}><option value="">Not recorded</option><option>Female</option><option>Male</option></select></label>
     {field('date_of_birth', 'Date of birth', 'date')}{field('admission_date', 'Admission date', 'date', true)}
     <label>Class<select name="class_id" defaultValue={v.class_id}>{classes.map(c => <option key={c.id} value={c.id}>{c.code}</option>)}</select></label>
+    <label>Day or boarding<select name="residence" defaultValue={v.residence || 'Day'}><option>Day</option><option>Boarding</option></select></label>
+    {field('dormitory', 'Dormitory (boarders only)')}
     {field('lin', 'LIN, if already issued')}
     <button disabled={busy}>Register student</button>
   </form>;
