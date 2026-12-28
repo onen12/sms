@@ -69,3 +69,5 @@ alter table requirements enable row level security;
 alter table students add column if not exists promoted_year int;
 create table if not exists change_log(id serial primary key, student_id int not null references students, field text not null, old_value text, new_value text, changed_by int references users, changed_at timestamptz not null default now());
 alter table change_log enable row level security;
+create table if not exists lessons(id serial primary key, course_id int not null references courses, day int not null check(day between 1 and 6), starts time not null, ends time not null, room text not null default '', check(ends>starts));
+alter table lessons enable row level security;
