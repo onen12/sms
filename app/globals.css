@@ -24,3 +24,4 @@ button:hover,.button:hover{filter:brightness(1.25)}.error{color:#a12622;backgrou
 .idcard h2{grid-column:1/-1;margin:0;font-size:13px;color:var(--board)}.idcard img{width:100%;max-height:30mm;object-fit:cover}
 @media(max-width:760px){.shell,.login{display:block}header{flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}header strong{width:100%;padding:0 8px}header form{margin:0 0 0 auto}header button{width:auto}main{padding:20px}.hero{padding:40px 24px}.hero p{margin:0}}
 @media print{header,main>p{display:none}.shell{display:block}}
+@media print{.noprint,main>p{display:none}}

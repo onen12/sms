@@ -39,13 +39,15 @@ export default async function Student({ params }) {
     redirect(`/students/${id}`);
   }
   const [s] = await q('select s.*,c.code from students s left join classes c on c.id=s.class_id where s.id=$1', [id]);
+  const needs = access === 'course' ? [] : await q('select item from requirements where class_id=$1 order by item', [s.class_id]);
   const facts = { 'Admission number': s.admission_number, Class: s.code, Status: s.status };
   if (access === 'full' || access === 'own') Object.assign(facts, { 'Student number': s.student_number, Gender: s.gender, 'Date of birth': s.date_of_birth, 'Admission date': s.admission_date, LIN: s.lin && `${s.lin} (${s.lin_status})` });
   const guardians = access === 'course' ? [] : await q('select g.name,g.phone,sg.relationship from student_guardians sg join guardians g on g.id=sg.guardian_id where student_id=$1', [id]);
-  return <><h1>{s.first_name} {s.last_name}</h1><p>{(access === 'own' || access === 'course' || user.permissions.includes('results.view')) && <Link className="button" href={`/students/${id}/report`}>Attendance and results</Link>} {(access === 'own' || user.permissions.includes('fees.view')) && <Link className="button" href={`/students/${id}/fees`}>Fees</Link>}</p><div className="panel"><img src={`/students/${id}/photo`} alt="Student photo" width="120" />
+  return <><h1>{s.first_name} {s.last_name}</h1><p>{(access === 'own' || access === 'course' || user.permissions.includes('results.view')) && <Link className="button" href={`/students/${id}/report`}>Attendance and results</Link>} {(access === 'own' || user.permissions.includes('results.view')) && <Link className="button" href={`/students/${id}/card-report`}>Report card</Link>} {(access === 'own' || user.permissions.includes('fees.view')) && <Link className="button" href={`/students/${id}/fees`}>Fees</Link>}</p><div className="panel"><img src={`/students/${id}/photo`} alt="Student photo" width="120" />
     <table><tbody>{Object.entries(facts).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v || 'Not recorded'}</td></tr>)}</tbody></table>
+    {needs.length > 0 && <><h2>Requirements for {s.code}</h2><ul>{needs.map(r => <li key={r.item}>{r.item}</li>)}</ul></>}
     {guardians.map(g => <p key={g.phone + g.name}>{g.relationship || 'Guardian'}: {g.name}, {g.phone}</p>)}</div>
-    {manage && <><p><Link className="button" href={`/students/${id}/card`}>ID card</Link></p>
+    {manage && <><p><Link className="button" href={`/students/${id}/card`}>ID card</Link> <Link className="button" href={`/students/${id}/edit`}>Edit details</Link></p>
       <form action={photo} className="panel"><label>Photo (JPG or PNG, under 500 KB)<input type="file" name="photo" accept="image/jpeg,image/png" required /></label><button>Upload photo</button></form>
       <form action={guardian} className="panel"><label>Guardian name<input name="name" required /></label><label>Phone<input name="phone" required /></label><label>Relationship<input name="relationship" /></label><button>Add guardian</button></form>
       {s.status === 'active' && <form action={withdraw}><button>Withdraw student</button></form>}</>}</>;
